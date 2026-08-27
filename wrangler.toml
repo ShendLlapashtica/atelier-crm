@@ -1,0 +1,12 @@
+name = "atelier-crm"
+main = "src/index.js"
+compatibility_date = "2026-08-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "atelier-crm-db"
+database_id = "822e0828-0e09-49b0-8a66-27769d702c18"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "atelier-crm-photos"

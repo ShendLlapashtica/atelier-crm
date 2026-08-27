@@ -68,12 +68,10 @@ export default {
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
 
-    if (parts.length === 0) {
-      return Response.json({
-        name: "atelier-crm",
-        status: "deployed",
-        usage: "GET/POST /:orgId, GET /:orgId/orders, GET /:orgId/orders/export.csv, GET /:orgId/photos/:key",
-      });
+    // The bare root is where a real person actually lands -- show the
+    // working form for a default org instead of a JSON status blob.
+    if (parts.length === 0 && request.method === "GET") {
+      return new Response(formHtml("atelier"), { headers: { "content-type": "text/html; charset=utf-8" } });
     }
 
     const orgId = decodeURIComponent(parts[0]);

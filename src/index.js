@@ -11,6 +11,23 @@
 // bride name, contact, enquiry channel, measurements, price, delivery
 // date, event date, notes, reference photo.
 
+// Gated behind Basic Auth until a real client's identity is confirmed --
+// same reasoning as web-presence.html/bridal-dress-website: no unauthenticated
+// public write access to live storage for a business that isn't confirmed yet.
+function checkAuth(request, env) {
+  const header = request.headers.get("authorization") || "";
+  if (!header.startsWith("Basic ")) return false;
+  let decoded;
+  try {
+    decoded = atob(header.slice(6));
+  } catch {
+    return false;
+  }
+  const sep = decoded.indexOf(":");
+  if (sep === -1) return false;
+  return decoded.slice(0, sep) === env.ACCESS_USER && decoded.slice(sep + 1) === env.ACCESS_PASS;
+}
+
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -65,6 +82,13 @@ function csvEscape(v) {
 
 export default {
   async fetch(request, env) {
+    if (!checkAuth(request, env)) {
+      return new Response("Authentication required", {
+        status: 401,
+        headers: { "WWW-Authenticate": 'Basic realm="atelier-crm"' },
+      });
+    }
+
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
 
